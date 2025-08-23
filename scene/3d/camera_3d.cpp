@@ -436,9 +436,14 @@ Vector3 Camera3D::project_local_ray_normal(const Point2 &p_pos) const {
 	if (mode == PROJECTION_ORTHOGONAL) {
 		ray = Vector3(0, 0, -1);
 	} else {
-		Projection cm = _get_camera_projection(_near);
-		Vector2 screen_he = cm.get_viewport_half_extents();
-		ray = Vector3(((cpos.x / viewport_size.width) * 2.0 - 1.0) * screen_he.x, ((1.0 - (cpos.y / viewport_size.height)) * 2.0 - 1.0) * screen_he.y, -_near).normalized();
+		const Vector2 camera_scale = RenderingServer::get_singleton()->camera_get_scale(camera);
+		const Projection cm = _get_camera_projection(_near);
+		const Vector2 screen_he = cm.get_viewport_half_extents();
+
+		const real_t rx = (cpos.x / viewport_size.width * 2.0 - 1.0) / camera_scale.x;
+		const real_t ry = ((1.0 - cpos.y / viewport_size.height) * 2.0 - 1.0) / camera_scale.y;
+
+		ray = Vector3(rx * screen_he.x, ry * screen_he.y, -_near).normalized();
 	}
 
 	return ray;
@@ -450,6 +455,8 @@ Vector3 Camera3D::project_ray_origin(const Point2 &p_pos) const {
 	Size2 viewport_size = get_viewport()->get_camera_rect_size();
 	Vector2 cpos = get_viewport()->get_camera_coords(p_pos);
 	ERR_FAIL_COND_V(viewport_size.y == 0, Vector3());
+
+	const Vector2 camera_scale = RenderingServer::get_singleton()->camera_get_scale(camera);
 
 	if (mode == PROJECTION_ORTHOGONAL) {
 		Vector2 pos = cpos / viewport_size;
@@ -463,8 +470,8 @@ Vector3 Camera3D::project_ray_origin(const Point2 &p_pos) const {
 		}
 
 		Vector3 ray;
-		ray.x = pos.x * (hsize)-hsize / 2;
-		ray.y = (1.0 - pos.y) * (vsize)-vsize / 2;
+		ray.x = (pos.x * (hsize)-hsize / 2.0) / camera_scale.x;
+		ray.y = ((1.0 - pos.y) * (vsize)-vsize / 2 - 0) / camera_scale.y;
 		ray.z = -_near;
 		ray = get_camera_transform().xform(ray);
 		return ray;
