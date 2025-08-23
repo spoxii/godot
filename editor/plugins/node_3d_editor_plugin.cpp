@@ -6247,12 +6247,7 @@ Node3DEditorViewportContainer::Node3DEditorViewportContainer() {
 
 bool Node3DEditor::_set(const StringName &p_name, const Variant &p_value) {
 	if (p_name == "camera_scale") {
-		camera_scale = p_value;
-		settings_camera_scale->update_property();
-
-		for (Node3DEditorViewport *viewport : viewports) {
-			RenderingServer::get_singleton()->camera_set_scale(viewport->camera->get_camera(), camera_scale);
-		}
+		_set_camera_scale(p_value);
 		return true;
 	}
 	return false;
@@ -6265,6 +6260,15 @@ bool Node3DEditor::_get(const StringName &p_name, Variant &r_ret) const {
 	}
 
 	return false;
+}
+
+void Node3DEditor::_set_camera_scale(const Vector2 p_scale) {
+	camera_scale = p_scale;
+	settings_camera_scale->update_property();
+
+	for (const Node3DEditorViewport *viewport : viewports) {
+		RenderingServer::get_singleton()->camera_set_scale(viewport->camera->get_camera(), camera_scale);
+	}
 }
 
 void Node3DEditor::_property_changed(const String &p_path, const Variant &p_value, const String &p_name, bool p_changing) {
@@ -6645,8 +6649,7 @@ void Node3DEditor::set_state(const Dictionary &p_state) {
 		settings_fov->set_value(double(d["fov"]));
 	}
 	if (d.has("camera_scale")) {
-		camera_scale = d["camera_scale"];
-		settings_camera_scale->update_property();
+		_set_camera_scale(d["camera_scale"]);
 	}
 	if (d.has("show_grid")) {
 		bool use = d["show_grid"];
@@ -8761,8 +8764,7 @@ void Node3DEditor::clear() {
 	settings_fov->set_value(EDITOR_GET("editors/3d/default_fov"));
 	settings_znear->set_value(EDITOR_GET("editors/3d/default_z_near"));
 	settings_zfar->set_value(EDITOR_GET("editors/3d/default_z_far"));
-	camera_scale = Vector2(1.0, 1.0);
-	settings_camera_scale->update_property();
+	_set_camera_scale(Vector2(1.0, 1.0));
 
 	snap_translate_value = EditorSettings::get_singleton()->get_project_metadata("3d_editor", "snap_translate_value", 1);
 	snap_rotate_value = EditorSettings::get_singleton()->get_project_metadata("3d_editor", "snap_rotate_value", 15);
@@ -9298,7 +9300,6 @@ Node3DEditor::Node3DEditor() {
 	settings_camera_scale->setup(-5.0, 5.0, 0.001);
 	settings_camera_scale->set_draw_label(false);
 	settings_camera_scale->set_object_and_property(this, "camera_scale");
-	settings_camera_scale->update_property();
 	settings_camera_scale->connect("property_changed", callable_mp(this, &Node3DEditor::_property_changed));
 	settings_vbc->add_margin_child(TTR("Camera Scale:"), settings_camera_scale);
 

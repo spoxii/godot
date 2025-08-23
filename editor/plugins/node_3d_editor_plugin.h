@@ -659,6 +659,7 @@ public:
 protected:
 	bool _set(const StringName &p_name, const Variant &p_value);
 	bool _get(const StringName &p_name, Variant &r_ret) const;
+	void _set_camera_scale(const Vector2 p_scale);
 
 private:
 	EditorSelection *editor_selection = nullptr;
