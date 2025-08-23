@@ -31,6 +31,7 @@
 #pragma once
 
 #include "core/math/dynamic_bvh.h"
+#include "editor/editor_properties_vector.h"
 #include "editor/plugins/editor_plugin.h"
 #include "editor/plugins/node_3d_editor_gizmos.h"
 #include "editor/themes/editor_scale.h"
@@ -655,6 +656,10 @@ public:
 
 	};
 
+protected:
+	bool _set(const StringName &p_name, const Variant &p_value);
+	bool _get(const StringName &p_name, Variant &r_ret) const;
+
 private:
 	EditorSelection *editor_selection = nullptr;
 
@@ -790,7 +795,11 @@ private:
 	SpinBox *settings_fov = nullptr;
 	SpinBox *settings_znear = nullptr;
 	SpinBox *settings_zfar = nullptr;
+	EditorPropertyVector2 *settings_camera_scale = nullptr;
 
+	Vector2 camera_scale;
+
+	void _property_changed(const String &p_path, const Variant &p_value, const String &p_name, bool p_changing);
 	void _snap_changed();
 	void _snap_update();
 	void _xform_dialog_action();

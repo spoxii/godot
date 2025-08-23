@@ -6245,6 +6245,32 @@ Node3DEditorViewportContainer::Node3DEditorViewportContainer() {
 	dragging_h = false;
 }
 
+bool Node3DEditor::_set(const StringName &p_name, const Variant &p_value) {
+	if (p_name == "camera_scale") {
+		camera_scale = p_value;
+		settings_camera_scale->update_property();
+
+		for (Node3DEditorViewport *viewport : viewports) {
+			RenderingServer::get_singleton()->camera_set_scale(viewport->camera->get_camera(), camera_scale);
+		}
+		return true;
+	}
+	return false;
+}
+
+bool Node3DEditor::_get(const StringName &p_name, Variant &r_ret) const {
+	if (p_name == "camera_scale") {
+		r_ret = camera_scale;
+		return true;
+	}
+
+	return false;
+}
+
+void Node3DEditor::_property_changed(const String &p_path, const Variant &p_value, const String &p_name, bool p_changing) {
+	_set(p_path, p_value);
+}
+
 ///////////////////////////////////////////////////////////////////
 
 Node3DEditor *Node3DEditor::singleton = nullptr;
@@ -6512,6 +6538,7 @@ Dictionary Node3DEditor::get_state() const {
 	d["fov"] = get_fov();
 	d["znear"] = get_znear();
 	d["zfar"] = get_zfar();
+	d["camera_scale"] = camera_scale;
 
 	Dictionary gizmos_status;
 	for (int i = 0; i < gizmo_plugins_by_name.size(); i++) {
@@ -6616,6 +6643,10 @@ void Node3DEditor::set_state(const Dictionary &p_state) {
 	}
 	if (d.has("fov")) {
 		settings_fov->set_value(double(d["fov"]));
+	}
+	if (d.has("camera_scale")) {
+		camera_scale = d["camera_scale"];
+		settings_camera_scale->update_property();
 	}
 	if (d.has("show_grid")) {
 		bool use = d["show_grid"];
@@ -8730,6 +8761,8 @@ void Node3DEditor::clear() {
 	settings_fov->set_value(EDITOR_GET("editors/3d/default_fov"));
 	settings_znear->set_value(EDITOR_GET("editors/3d/default_z_near"));
 	settings_zfar->set_value(EDITOR_GET("editors/3d/default_z_far"));
+	camera_scale = Vector2(1.0, 1.0);
+	settings_camera_scale->update_property();
 
 	snap_translate_value = EditorSettings::get_singleton()->get_project_metadata("3d_editor", "snap_translate_value", 1);
 	snap_rotate_value = EditorSettings::get_singleton()->get_project_metadata("3d_editor", "snap_rotate_value", 15);
@@ -9260,6 +9293,14 @@ Node3DEditor::Node3DEditor() {
 	settings_zfar->set_value(EDITOR_GET("editors/3d/default_z_far"));
 	settings_zfar->set_select_all_on_focus(true);
 	settings_vbc->add_margin_child(TTR("View Z-Far:"), settings_zfar);
+
+	settings_camera_scale = memnew(EditorPropertyVector2);
+	settings_camera_scale->setup(-5.0, 5.0, 0.001);
+	settings_camera_scale->set_draw_label(false);
+	settings_camera_scale->set_object_and_property(this, "camera_scale");
+	settings_camera_scale->update_property();
+	settings_camera_scale->connect("property_changed", callable_mp(this, &Node3DEditor::_property_changed));
+	settings_vbc->add_margin_child(TTR("Camera Scale:"), settings_camera_scale);
 
 	for (uint32_t i = 0; i < VIEWPORTS_COUNT; ++i) {
 		settings_dialog->connect(SceneStringName(confirmed), callable_mp(viewports[i], &Node3DEditorViewport::_view_settings_confirmed).bind(0.0));
