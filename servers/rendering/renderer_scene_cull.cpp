@@ -115,6 +115,16 @@ void RendererSceneCull::camera_set_scale(RID p_camera, Vector2 p_scale) {
 	camera->use_scale = (p_scale != Vector2(1.0, 1.0));
 }
 
+Vector2 RendererSceneCull::camera_get_scale(RID p_camera) const {
+	const Camera *camera = camera_owner.get_or_null(p_camera);
+
+	if (camera == nullptr) {
+		return Vector2(1.0, 1.0);
+	}
+
+	return camera->scale;
+}
+
 void RendererSceneCull::camera_set_transform(RID p_camera, const Transform3D &p_transform) {
 	Camera *camera = camera_owner.get_or_null(p_camera);
 	ERR_FAIL_NULL(camera);

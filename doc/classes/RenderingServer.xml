@@ -181,6 +181,13 @@
 				Set camera scale, modifying aspect ratio.
 			</description>
 		</method>
+		<method name="camera_get_scale">
+			<return type="Vector2" />
+			<param index="0" name="camera" type="RID" />
+			<description>
+				Returns the camera scale.
+			</description>
+		</method>
 		<method name="camera_set_transform">
 			<return type="void" />
 			<param index="0" name="camera" type="RID" />
